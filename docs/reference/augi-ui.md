@@ -54,7 +54,7 @@ in `/config` under `augi-ui`; `/augi setup` runs it again):
 | `openOnStart` | `yes` opens the pane when a new interactive chat starts; `no` keeps it closed until `/augi` | `yes` |
 | `stateLens` | The saved prompt (a lens name) a chat's own model is asked for the State card | `chat-state` |
 | `stateAuto` | `yes` asks for a chat's state by itself after a turn, at most every ten minutes, and offers a chat with no anchor a task once; `no` waits for a press | `no` |
-| `band` | `yes` shows one line above the prompt: this chat's anchor, what waits on you or comes next, and how many other chats in its section wait on you; pressing it opens the pane. `no` hides it | `yes` |
+| `band` | `yes` shows one line above the prompt: this chat's anchor, what waits on you or comes next, and how many other chats in its section wait on you; pressing it opens the pane. `no` hides it. Off unless set to `yes` | `no` |
 | `tellChat` | `yes` tells each chat's own model its anchor (the note, its Agent Log section, today's note) beside your next prompt, so "update the task note" needs no path; `no` keeps the anchor in the pane only | `yes` |
 
 Each missing file can be created as a starter, pointed at an existing note, or
@@ -205,8 +205,8 @@ are `dimColor`.
   the chat's state (see **State**) `⏳ <what waits on you>` when its `Waiting on
   me` line says something other than no, else `→ <its Next line>`, then
   `● N chats wait on you` when other chats in its section ended on a question
-  (`bandLine`). With no anchor there is no row, and none over a survey. Pressing it opens the pane. `band: no` (⚙️ Setup) hides
-  it. It reads the State card's answer, so it says where the chat stands only
+  (`bandLine`). With no anchor there is no row, and none over a survey. Pressing it opens the pane. It is off
+  by default: `band: yes` (⚙️ Setup, *a line above the prompt*) turns it on. It reads the State card's answer, so it says where the chat stands only
   once State was asked (by a press or `☐ auto after a turn`).
 - **Close out** (`✓ close out`, in the Anchor card): when the anchor's work is
   done. The first press asks; `yes, close it out` then ticks the anchor's card on

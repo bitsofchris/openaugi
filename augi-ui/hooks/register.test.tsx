@@ -3467,7 +3467,7 @@ const BAND = {
   props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 6, bodyColumns: 80, scroll: { offset: 0, bodyRows: 6 }, view: {} },
 } as const
 
-test('an anchored chat shows its line above the prompt once the pane has loaded; pressing it opens the pane; band no hides it', { options: OPTIONS }, async ($, on) => {
+test('an anchored chat shows its line above the prompt once the pane has loaded; pressing it opens the pane', { options: { ...OPTIONS, band: 'yes' } }, async ($, on) => {
   const opened: string[] = []
   todayHooks(except(on, ['ui.open']), new Map([['/v/PMOC - Garden.md', '# Journal\n']]), [])
   on('ui.open', (_, e) => {
@@ -3486,13 +3486,15 @@ test('an anchored chat shows its line above the prompt once the pane has loaded;
   await band.unmount()
 })
 
-test('with band no there is no line above the prompt', { options: { ...OPTIONS, band: 'no' } }, async ($, on) => {
-  todayHooks(on, new Map([['/v/PMOC - Garden.md', '# Journal\n']]), [])
-  await $.command.run({ command: 'augi', args: '' })
-  const band = await $.ui.mount({ ...BAND, surface: 'terminal' })
-  expect(await band.find({ key: 'band-open' })).toBeFalsy()
-  await band.unmount()
-})
+for (const band of [undefined, 'no']) {
+  test(`with band ${band ?? 'unset'} there is no line above the prompt`, { options: { ...OPTIONS, ...(band ? { band } : {}) } }, async ($, on) => {
+    todayHooks(on, new Map([['/v/PMOC - Garden.md', '# Journal\n']]), [])
+    await $.command.run({ command: 'augi', args: '' })
+    const row = await $.ui.mount({ ...BAND, surface: 'terminal' })
+    expect(await row.find({ key: 'band-open' })).toBeFalsy()
+    await row.unmount()
+  })
+}
 
 test('an update that resets what the pane keeps: a chat it opened in loads again on restart, board and anchor back', { options: OPTIONS }, async ($, on) => {
   // After an update that changes the pane's shape, what it kept reads as new until it

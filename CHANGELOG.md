@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+**augi-ui: the line above the prompt is off by default.** The band now shows only
+with `band: yes` (⚙️ Setup, *a line above the prompt*); unset or `no` hides it.
+
 **augi-ui: the pane closes from its own side.** In the desktop app the close mark on
 the pane's frame could leave the pane open, while the engine closes it on that same
 request (checked over the stream-json protocol the app speaks: `ui_close` answers

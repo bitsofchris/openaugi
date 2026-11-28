@@ -4070,9 +4070,9 @@ export const register: Register = (on, options) => {
 
   // One line above the prompt, where the eyes already are: the anchor, what waits on the
   // user or comes next. Pressing it opens the pane. Nothing until the pane
-  // has loaded this session, and nothing over a survey; `band: no` turns it off.
+  // has loaded this session, and nothing over a survey. Off unless `band: yes`.
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    if (e.props.hasSurvey || settings.band === 'no') {
+    if (e.props.hasSurvey || settings.band !== 'yes') {
       return next(e)
     }
     const { anchor, trail, chats = [], loadedAt } = await read($, swatch)
@@ -4614,7 +4614,7 @@ export const register: Register = (on, options) => {
                     <Text bold>The pane</Text>
                     <Button key="set-openOnStart" plain label={`${mark(settings.openOnStart !== 'no')} open Augi with every new chat`} onPress={() => setOption($, 'openOnStart', settings.openOnStart === 'no' ? 'yes' : 'no')} />
                     <Input key="set-lensPicks" label="prompts to list first" value={settings.lensPicks ?? ''} placeholder="all of them" onSubmit={value => setOption($, 'lensPicks', value)} />
-                    <Button key="set-band" plain label={`${mark(settings.band !== 'no')} a line above the prompt: anchor and what's next`} onPress={() => setOption($, 'band', settings.band === 'no' ? 'yes' : 'no')} />
+                    <Button key="set-band" plain label={`${mark(settings.band === 'yes')} a line above the prompt: anchor and what's next`} onPress={() => setOption($, 'band', settings.band === 'yes' ? 'no' : 'yes')} />
                     <Button key="set-tellChat" plain label={`${mark(settings.tellChat !== 'no')} tell each chat its anchor (so "update the task note" needs no path)`} onPress={() => setOption($, 'tellChat', settings.tellChat === 'no' ? 'yes' : 'no')} />
                     <Button key="set-trackUsage" plain label={`${mark(settings.trackUsage !== 'no')} count which controls I use (kept on this computer only)`} onPress={() => setOption($, 'trackUsage', settings.trackUsage === 'no' ? 'yes' : 'no')} />
                     <Box flexDirection="row" flexWrap="wrap" alignItems="center" gap={1}>
