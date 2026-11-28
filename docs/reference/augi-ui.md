@@ -22,7 +22,9 @@ search the notes through its MCP tools.
 /plugin install augi-ui --marketplace bitsofchris/openaugi
 ```
 
-Then `/augi` opens the pane.
+Then `/augi` opens the pane (and reloads it when it is already open), `/augi close`
+closes it, and so does `✕ close` at the pane's foot. `/augi` says when the pane is
+loaded but not shown (a narrow terminal, no surface attached).
 
 ## How it works
 
@@ -65,7 +67,10 @@ or the switch under Setup): in a terminal when the session starts; in the
 desktop app and the editor when their window attaches (`session.attach`),
 since those start a session with no surface to draw on yet. A window that
 reconnects does not reopen a pane you closed, and a headless run or a phone
-joining opens nothing. An open pane follows its anchor's files: every ten
+joining opens nothing. **The pane closes from its own side too**: `✕ close`
+(beside `↻ refresh` at its foot) and `/augi close` call `$.ui.close`, so closing
+never depends on the app's close mark on the pane's frame, which in the desktop
+app has not always reached the engine. An open pane follows its anchor's files: every ten
 seconds, and when a prompt is sent, it checks whether the board or the anchor's
 note changed and reads them again if so, so two chats on one
 anchor see each other's pins and tasks without a refresh. **An update never

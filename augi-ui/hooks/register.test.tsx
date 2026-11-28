@@ -2628,7 +2628,39 @@ test('a new interactive chat opens the pane; openOnStart no, or a headless start
   expect(opened).toBe(1)
 })
 
-test('with openOnStart no, a new chat does not open the pane', { options: { ...OPTIONS, openOnStart: 'no' } }, async ($, on) => {
+test("the pane's own ✕ and /augi close close it from the plugin; /augi says when the pane is not shown", { options: OPTIONS }, async ($, on) => {
+  const open = new Set<string>()
+  let placed = true
+  padHooks(except(on, ['ui.open']), new Map(), new Map(), [])
+  on('ui.open', (_, e) => {
+    open.add(e.id)
+    return { value: placed ? { isPlaced: true } : { isPlaced: false, reason: 'no-surface' } }
+  })
+  on('ui.close', (_, e) => {
+    open.delete(e.id)
+    return { value: undefined }
+  })
+  on('ui.panes', () => ({ value: [...open].map(id => ({ id, title: 'Augi', isShown: true, isFocused: false, isPlaced: true })) }))
+
+  const opened = await $.command.run({ command: 'augi', args: '' })
+  expect(opened.text).toMatch(/Augi is open/)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'pane-close' })
+  expect(open.has('augi')).toBe(false)
+  await ui.unmount()
+
+  await $.command.run({ command: 'augi', args: '' })
+  expect(open.has('augi')).toBe(true)
+  const closed = await $.command.run({ command: 'augi', args: 'close' })
+  expect(closed.text).toMatch(/Augi is closed/)
+  expect(open.has('augi')).toBe(false)
+
+  placed = false
+  const unshown = await $.command.run({ command: 'augi', args: '' })
+  expect(unshown.text).toMatch(/not shown here: no-surface/)
+})
+
+test('with openOnStart no, a new chat does not open the pane',{ options: { ...OPTIONS, openOnStart: 'no' } }, async ($, on) => {
   let opened = 0
   padHooks(except(on, ['ui.open']), new Map(), new Map(), [])
   on('ui.open', () => {

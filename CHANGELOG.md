@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+**augi-ui: the pane closes from its own side.** In the desktop app the close mark on
+the pane's frame could leave the pane open, while the engine closes it on that same
+request (checked over the stream-json protocol the app speaks: `ui_close` answers
+`closed: true`). The pane now has `✕ close` at its foot and `/augi close`, both calling
+`$.ui.close`, so closing no longer depends on the app's mark. `/augi` no longer says
+"Augi is open" when the pane was not placed; it names the reason.
+
 **A `#` in a file name no longer breaks links to it.** The heading fix split every target
 at `#`, so a path-form link to an imported file named like `#828 Episode` resolved to
 nothing (the new dropped-edge WARNING caught it on the first live ingest). The whole

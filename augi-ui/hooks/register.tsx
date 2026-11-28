@@ -183,7 +183,7 @@ export const USAGE_FEATURES = [
   'close-out', 'close-yes', 'close-cancel', 'band-open',
   'draft', 'draft-sent',
   'lens', 'edit', 'new-lens', 'all-lenses', 'lens-menu', 'setup-menu',
-  'about-me', 'pick-project', 'openaugi', 'edit-context', 'open-board', 'set-openOnStart', 'set-trackUsage', 'usage-report', 'usage-clear', 'start-over', 'refresh',
+  'about-me', 'pick-project', 'openaugi', 'edit-context', 'open-board', 'set-openOnStart', 'set-trackUsage', 'usage-report', 'usage-clear', 'start-over', 'refresh', 'pane-close',
   'head-chatOpen', 'head-anywhereOpen', 'head-anchorOpen', 'head-sessionsOpen', 'head-stateOpen', 'head-pinsOpen', 'head-padOpen', 'head-youOpen',
 ]
 
@@ -3064,6 +3064,19 @@ function watchAnchor($: EngineInterface): void {
   }
 }
 
+// Closes the pane from the plugin's side: the pane's own ✕ and /augi close. The app's
+// close mark on its frame has not always reached the engine, and this never depends on it.
+async function closePane($: EngineInterface): Promise<string> {
+  try {
+    await $.ui.close({ id: PANE })
+    const isOpen = (await $.ui.panes()).some(pane => pane.id === PANE)
+
+    return isOpen ? 'Augi could not close the pane.' : 'Augi is closed. /augi opens it again.'
+  } catch (error) {
+    return `Augi could not close the pane: ${String(error)}`
+  }
+}
+
 // Opens the pane beside a new chat, once per session, unless that is turned off. Never
 // in the way of the session: a failure here only leaves the pane closed for /augi.
 async function openOnce($: EngineInterface): Promise<void> {
@@ -3927,11 +3940,17 @@ export const register: Register = (on, options) => {
       await $.store.delete(SKIPPED_KEY)
       await update($, view, old => ({ ...old, setupOpen: true }))
     }
+    if (e.args.trim() === 'close') {
+      return { text: await closePane($) }
+    }
     await load($)
-    await $.ui.open({ id: PANE, title: 'Augi' })
+    const shown = await $.ui.open({ id: PANE, title: 'Augi' })
     watchAnchor($)
+    if (!shown.isPlaced) {
+      return { text: `Augi is loaded but not shown here: ${shown.reason ?? 'the surface did not place it'}.` }
+    }
 
-    return { text: 'Augi is open. Pick an anchor, tick its context, then draft a prompt or run a saved prompt. It only drafts; you press enter.' }
+    return { text: 'Augi is open. Pick an anchor, tick its context, then draft a prompt or run a saved prompt. It only drafts; you press enter. /augi close closes it.' }
   })
 
   // An anchored chat goes on its anchor's log with its first prompt: titled by a pane
@@ -4610,7 +4629,10 @@ export const register: Register = (on, options) => {
             </Box>
           </Box>
         )}
-        <Button key="refresh" plain dimColor label="↻ refresh" hotkey="r" onPress={() => load($)} />
+        <Box key="pane-foot" flexDirection="row" justifyContent="space-between">
+          <Button key="refresh" plain dimColor label="↻ refresh" hotkey="r" onPress={() => load($)} />
+          <Button key="pane-close" plain dimColor label="✕ close" onPress={() => closePane($).then(() => undefined)} />
+        </Box>
       </Box>
     )
   })
